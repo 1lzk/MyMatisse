@@ -58,8 +58,8 @@ public enum MimeType {
     WEBP("image/webp", arraySetOf(
             "webp"
     )),
-    HEIC("image/heic", arraySetOf("heic")),
-    HEIF("image/heif", arraySetOf("heif")),
+    HEIC("image/heic", arraySetOf("heic", "HEIC")),
+    HEIF("image/heif", arraySetOf("heif", "HEIF")),
     // ============== videos ==============
     MPEG("video/mpeg", arraySetOf(
             "mpeg",
