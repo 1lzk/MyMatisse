@@ -28,7 +28,7 @@ import com.zhihu.matisse.R;
 import com.zhihu.matisse.internal.ui.widget.IncapableDialog;
 
 import java.lang.annotation.Retention;
-
+import android.os.Build;
 import static java.lang.annotation.RetentionPolicy.SOURCE;
 
 @SuppressWarnings("unused")
@@ -81,17 +81,19 @@ public class IncapableCause {
                 break;
             case TOAST:
             default:
-//                Toast.makeText(context, cause.mMessage, Toast.LENGTH_SHORT).show();
+            default:
+//              Toast.makeText(context, cause.mMessage, Toast.LENGTH_SHORT).show();
 
                 Toast toast = Toast.makeText(context, cause.mMessage, Toast.LENGTH_SHORT);
                 toast.setGravity(Gravity.BOTTOM |Gravity.CENTER, 0, 300);
-                toast.getView().setPadding(0, 0, 0, 0);
-//                toast.getView().setBackgroundColor(Color.BLACK);
-                toast.getView().setBackgroundDrawable(context.getResources().getDrawable(R.drawable.toast_radius));
-
-                TextView text = (TextView) toast.getView().findViewById(android.R.id.message);
-                text.setTextColor(Color.WHITE);
-                text.setTextSize(14);
+                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R){
+                    toast.getView().setPadding(0, 0, 0, 0);
+//                  toast.getView().setBackgroundColor(Color.BLACK);
+                    toast.getView().setBackgroundDrawable(context.getResources().getDrawable(R.drawable.toast_radius));
+                    TextView text = (TextView) toast.getView().findViewById(android.R.id.message);
+                    text.setTextColor(Color.WHITE);
+                    text.setTextSize(14);
+                }
                 toast.show();
                 break;
         }
