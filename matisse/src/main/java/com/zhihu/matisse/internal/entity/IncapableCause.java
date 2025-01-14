@@ -85,7 +85,7 @@ public class IncapableCause {
 
                 Toast toast = Toast.makeText(context, cause.mMessage, Toast.LENGTH_SHORT);
                 toast.setGravity(Gravity.BOTTOM |Gravity.CENTER, 0, 300);
-                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R){
+                if(Build.VERSION.SDK_INT < Build.VERSION_CODES.R){
                     toast.getView().setPadding(0, 0, 0, 0);
 //                  toast.getView().setBackgroundColor(Color.BLACK);
                     toast.getView().setBackgroundDrawable(context.getResources().getDrawable(R.drawable.toast_radius));
