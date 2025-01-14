@@ -81,7 +81,6 @@ public class IncapableCause {
                 break;
             case TOAST:
             default:
-            default:
 //              Toast.makeText(context, cause.mMessage, Toast.LENGTH_SHORT).show();
 
                 Toast toast = Toast.makeText(context, cause.mMessage, Toast.LENGTH_SHORT);
