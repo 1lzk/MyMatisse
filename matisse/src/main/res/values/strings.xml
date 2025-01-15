@@ -28,12 +28,12 @@
     <string name="button_ok">OK</string>
 
     <string name="error_over_count_default">You have reached max selectable</string>
-    <string name="error_over_count">You can only select up to %1$d media files</string>
+    <string name="error_over_count">最多只能选择 %1$d 件文件</string>
     <plurals name="error_over_count">
-        <item quantity="one">You can only select up to %1$d media files</item>
-        <item quantity="few">You can only select up to %1$d media files</item>
-        <item quantity="many">You can only select up to %1$d media files</item>
-        <item quantity="other">You can only select up to %1$d media files</item>
+        <item quantity="one">最多只能选择 %1$d 件文件</item>
+        <item quantity="few">最多只能选择 %1$d 件文件</item>
+        <item quantity="many">最多只能选择 %1$d 件文件</item>
+        <item quantity="other">最多只能选择 %1$d 件文件</item>
     </plurals>
     <string name="error_under_quality">Under quality</string>
     <string name="error_over_quality">Over quality</string>
