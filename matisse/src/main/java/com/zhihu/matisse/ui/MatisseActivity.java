@@ -395,11 +395,13 @@ public class MatisseActivity extends AppCompatActivity implements
         } else {
             mContainer.setVisibility(View.VISIBLE);
             mEmptyView.setVisibility(View.GONE);
+            if (fragment != null) {
+                getSupportFragmentManager()
+                        .beginTransaction()
+                        .remove(fragment)
+                        .commitAllowingStateLoss();
+            }
             fragment = MediaSelectionFragment.newInstance(album);
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .remove(fragment)
-                    .commitAllowingStateLoss();
             getSupportFragmentManager()
                     .beginTransaction()
                     .add(R.id.container, fragment, MediaSelectionFragment.class.getSimpleName())
