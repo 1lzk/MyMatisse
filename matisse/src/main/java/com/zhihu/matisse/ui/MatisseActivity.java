@@ -396,7 +396,11 @@ public class MatisseActivity extends AppCompatActivity implements
             Fragment fragment = MediaSelectionFragment.newInstance(album);
             getSupportFragmentManager()
                     .beginTransaction()
-                    .replace(R.id.container, fragment, MediaSelectionFragment.class.getSimpleName())
+                    .remove(fragment)
+                    .commitAllowingStateLoss();
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .add(R.id.container, fragment, MediaSelectionFragment.class.getSimpleName())
                     .commitAllowingStateLoss();
         }
     }
