@@ -31,8 +31,27 @@ buildscript {
 
 allprojects {
     repositories {
-        jcenter()
+        mavenCentral()
+        maven { url 'https://maven.aliyun.com/repository/public' }
         google()
+        // jcenter 可能不可用（Bintray 已关闭/网络 TLS 限制时会失败），保留在最后以兼容少量老依赖
+        jcenter()
+    }
+}
+
+def kotlinStdlibVersion = '1.8.22'
+
+subprojects {
+    configurations.all {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.jetbrains.kotlin' &&
+                    (details.requested.name == 'kotlin-stdlib' ||
+                            details.requested.name == 'kotlin-stdlib-common' ||
+                            details.requested.name == 'kotlin-stdlib-jdk7' ||
+                            details.requested.name == 'kotlin-stdlib-jdk8')) {
+                details.useVersion kotlinStdlibVersion
+            }
+        }
     }
 }
 

@@ -19,6 +19,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.res.TypedArray;
 import android.database.Cursor;
+
+import androidx.activity.EdgeToEdge;
+import androidx.core.graphics.Insets;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -26,7 +29,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.OnApplyWindowInsetsListener;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -105,6 +113,8 @@ public class MatisseActivity extends AppCompatActivity implements
             return;
         }
         setContentView(R.layout.activity_matisse);
+        EdgeToEdge.enable(this);
+        setEdgeToEdge(true, true);
 
         if (mSpec.needOrientationRestriction()) {
             setRequestedOrientation(mSpec.orientation);
@@ -458,6 +468,26 @@ public class MatisseActivity extends AppCompatActivity implements
         result.putExtra(EXTRA_RESULT_ORIGINAL_ENABLE, mOriginalEnable);
         setResult(RESULT_OK, result);
         finish();
+    }
+    private int insetsBottom;
+    protected void setEdgeToEdge(boolean top, boolean bottom){
+        View container = findViewById(R.id.root);
+        ViewCompat.setOnApplyWindowInsetsListener(container, new OnApplyWindowInsetsListener() {
+            @NonNull
+            @Override
+            public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat windowInsets) {
+                // 获取系统栏（状态栏 + 导航栏）的 Insets
+                Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                container.setPadding(
+                        container.getPaddingLeft(),
+                        (top)?insets.top:container.getPaddingTop(),
+                        container.getPaddingRight(),
+                        (bottom)?insets.bottom:container.getPaddingBottom()
+                );
+                insetsBottom = insets.bottom;
+                return WindowInsetsCompat.CONSUMED;
+            }
+        });
     }
 
 }

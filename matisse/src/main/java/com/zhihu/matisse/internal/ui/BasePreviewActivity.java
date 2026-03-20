@@ -19,7 +19,13 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.OnApplyWindowInsetsListener;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.viewpager.widget.ViewPager;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.appcompat.app.AppCompatActivity;
@@ -82,6 +88,8 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
             return;
         }
         setContentView(R.layout.activity_media_preview);
+        EdgeToEdge.enable(this);
+        setEdgeToEdge(true, true);
         if (Platform.hasKitKat()) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         }
@@ -354,5 +362,25 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
         IncapableCause cause = mSelectedCollection.isAcceptable(item);
         IncapableCause.handleCause(this, cause);
         return cause == null;
+    }
+    private int insetsBottom;
+    protected void setEdgeToEdge(boolean top, boolean bottom){
+        View container = findViewById(R.id.root);
+        ViewCompat.setOnApplyWindowInsetsListener(container, new OnApplyWindowInsetsListener() {
+            @NonNull
+            @Override
+            public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat windowInsets) {
+                // 获取系统栏（状态栏 + 导航栏）的 Insets
+                Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                container.setPadding(
+                        container.getPaddingLeft(),
+                        (top)?insets.top:container.getPaddingTop(),
+                        container.getPaddingRight(),
+                        (bottom)?insets.bottom:container.getPaddingBottom()
+                );
+                insetsBottom = insets.bottom;
+                return WindowInsetsCompat.CONSUMED;
+            }
+        });
     }
 }
