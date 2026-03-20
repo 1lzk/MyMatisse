@@ -386,6 +386,8 @@ public class MatisseActivity extends AppCompatActivity implements
         mAlbumsAdapter.swapCursor(null);
     }
 
+
+    private Fragment fragment;
     private void onAlbumSelected(Album album) {
         if (album.isAll() && album.isEmpty()) {
             mContainer.setVisibility(View.GONE);
@@ -393,7 +395,7 @@ public class MatisseActivity extends AppCompatActivity implements
         } else {
             mContainer.setVisibility(View.VISIBLE);
             mEmptyView.setVisibility(View.GONE);
-            Fragment fragment = MediaSelectionFragment.newInstance(album);
+            fragment = MediaSelectionFragment.newInstance(album);
             getSupportFragmentManager()
                     .beginTransaction()
                     .remove(fragment)
