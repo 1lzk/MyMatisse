@@ -19,7 +19,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.Insets;
@@ -88,8 +87,6 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
             return;
         }
         setContentView(R.layout.activity_media_preview);
-        EdgeToEdge.enable(this);
-        setEdgeToEdge(true, true);
         if (Platform.hasKitKat()) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         }
@@ -366,6 +363,9 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
     private int insetsBottom;
     protected void setEdgeToEdge(boolean top, boolean bottom){
         View container = findViewById(R.id.root);
+        if (container == null) {
+            return;
+        }
         ViewCompat.setOnApplyWindowInsetsListener(container, new OnApplyWindowInsetsListener() {
             @NonNull
             @Override

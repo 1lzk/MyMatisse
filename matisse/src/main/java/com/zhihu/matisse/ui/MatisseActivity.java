@@ -113,8 +113,11 @@ public class MatisseActivity extends AppCompatActivity implements
             return;
         }
         setContentView(R.layout.activity_matisse);
-        EdgeToEdge.enable(this);
-        setEdgeToEdge(true, true);
+
+        if (Build.VERSION.SDK_INT >= 35) {
+            EdgeToEdge.enable(this);
+            setEdgeToEdge(true, true);
+        }
 
         if (mSpec.needOrientationRestriction()) {
             setRequestedOrientation(mSpec.orientation);
