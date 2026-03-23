@@ -22,6 +22,7 @@ import android.database.Cursor;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -34,7 +35,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -43,8 +46,11 @@ import androidx.appcompat.widget.Toolbar;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.AdapterView;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.zhihu.matisse.R;
@@ -116,7 +122,7 @@ public class MatisseActivity extends AppCompatActivity implements
 
         if (Build.VERSION.SDK_INT >= 35) {
             EdgeToEdge.enable(this);
-            setEdgeToEdge(true, true);
+            setEdgeToEdge();
         }
 
         if (mSpec.needOrientationRestriction()) {
@@ -472,22 +478,54 @@ public class MatisseActivity extends AppCompatActivity implements
         setResult(RESULT_OK, result);
         finish();
     }
-    private int insetsBottom;
-    protected void setEdgeToEdge(boolean top, boolean bottom){
+    private void setEdgeToEdge(){
+        // 1. 开启 Edge-to-Edge
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            window.setStatusBarColor(Color.TRANSPARENT);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            window.setNavigationBarColor(Color.TRANSPARENT);
+        }
+
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(window, window.getDecorView());
+        insetsController.setAppearanceLightStatusBars(true);
+
         View container = findViewById(R.id.root);
+        View statusBarBackground = findViewById(R.id.status_bar_background);
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        View bottomToolbar = findViewById(R.id.bottom_toolbar);
+
+        // 4. 设置 Insets 监听器
         ViewCompat.setOnApplyWindowInsetsListener(container, new OnApplyWindowInsetsListener() {
             @NonNull
             @Override
             public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat windowInsets) {
-                // 获取系统栏（状态栏 + 导航栏）的 Insets
+                // 获取系统栏（状态栏 + 导航栏）的高度
                 Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-                container.setPadding(
-                        container.getPaddingLeft(),
-                        (top)?insets.top:container.getPaddingTop(),
-                        container.getPaddingRight(),
-                        (bottom)?insets.bottom:container.getPaddingBottom()
+
+                // a. 动态设置状态栏背景的高度
+                ViewGroup.LayoutParams statusBarParams = statusBarBackground.getLayoutParams();
+                statusBarParams.height = insets.top;
+                statusBarBackground.setLayoutParams(statusBarParams);
+
+                // b. 为顶部的 Toolbar 添加 topMargin，防止其与状态栏重叠
+                // 由于父布局是 RelativeLayout，所以 LayoutParams 是 RelativeLayout.LayoutParams
+                RelativeLayout.LayoutParams toolbarParams = (RelativeLayout.LayoutParams) toolbar.getLayoutParams();
+                toolbarParams.topMargin = insets.top;
+                toolbar.setLayoutParams(toolbarParams);
+
+                // c. 为底部的工具栏添加 paddingBottom，防止其内容与导航栏手势区域重叠
+                // 保留原有的 padding
+                bottomToolbar.setPadding(
+                        bottomToolbar.getPaddingLeft(),
+                        bottomToolbar.getPaddingTop(),
+                        bottomToolbar.getPaddingRight(),
+                        insets.bottom
                 );
-                insetsBottom = insets.bottom;
+
+                // 返回 CONSUMED 表示我们已经处理了 Insets
                 return WindowInsetsCompat.CONSUMED;
             }
         });

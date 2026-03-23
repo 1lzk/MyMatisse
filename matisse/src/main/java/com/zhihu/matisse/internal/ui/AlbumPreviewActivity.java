@@ -43,18 +43,11 @@ public class AlbumPreviewActivity extends BasePreviewActivity implements
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        if (Build.VERSION.SDK_INT >= 35) {
-            EdgeToEdge.enable(this);
-        }
         super.onCreate(savedInstanceState);
         if (!SelectionSpec.getInstance().hasInited) {
             setResult(RESULT_CANCELED);
             finish();
             return;
-        }
-
-        if (Build.VERSION.SDK_INT >= 35) {
-            setEdgeToEdge(true, true);
         }
         mCollection.onCreate(this, this);
         Album album = getIntent().getParcelableExtra(EXTRA_ALBUM);

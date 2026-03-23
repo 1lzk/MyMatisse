@@ -19,17 +19,22 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.Insets;
 import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.viewpager.widget.ViewPager;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.appcompat.app.AppCompatActivity;
+
+import android.util.Log;
 import android.view.View;
-import android.view.WindowManager;
+import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -87,9 +92,8 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
             return;
         }
         setContentView(R.layout.activity_media_preview);
-        if (Platform.hasKitKat()) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-        }
+        EdgeToEdge.enable(this);
+        setEdgeToEdge();
 
         mSpec = SelectionSpec.getInstance();
         if (mSpec.needOrientationRestriction()) {
@@ -361,9 +365,13 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
         return cause == null;
     }
     private int insetsBottom;
-    protected void setEdgeToEdge(boolean top, boolean bottom){
-        View container = findViewById(R.id.root);
+    private void setEdgeToEdge(){
+        Window window = getWindow();
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(window, window.getDecorView());
+        insetsController.setAppearanceLightStatusBars(false);
+        View container = findViewById(R.id.activity_container);
         if (container == null) {
+            Log.e("colleague_flutter","activity_container  is  null");
             return;
         }
         ViewCompat.setOnApplyWindowInsetsListener(container, new OnApplyWindowInsetsListener() {
@@ -374,11 +382,10 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
                 Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
                 container.setPadding(
                         container.getPaddingLeft(),
-                        (top)?insets.top:container.getPaddingTop(),
+                        insets.top,
                         container.getPaddingRight(),
-                        (bottom)?insets.bottom:container.getPaddingBottom()
+                        insets.bottom
                 );
-                insetsBottom = insets.bottom;
                 return WindowInsetsCompat.CONSUMED;
             }
         });
