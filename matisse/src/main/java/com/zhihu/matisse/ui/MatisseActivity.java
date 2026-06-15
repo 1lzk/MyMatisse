@@ -17,6 +17,7 @@ package com.zhihu.matisse.ui;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.TypedArray;
 import android.database.Cursor;
 
@@ -52,6 +53,7 @@ import android.widget.AdapterView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.zhihu.matisse.R;
 import com.zhihu.matisse.internal.entity.Album;
@@ -68,12 +70,16 @@ import com.zhihu.matisse.internal.ui.adapter.AlbumsAdapter;
 import com.zhihu.matisse.internal.ui.widget.AlbumsSpinner;
 import com.zhihu.matisse.internal.ui.widget.CheckRadioView;
 import com.zhihu.matisse.internal.ui.widget.IncapableDialog;
+import com.zhihu.matisse.internal.utils.LivePhotoVideoExtractor;
 import com.zhihu.matisse.internal.utils.MediaStoreCompat;
 import com.zhihu.matisse.internal.utils.PathUtils;
 import com.zhihu.matisse.internal.utils.PhotoMetadataUtils;
 
 import com.zhihu.matisse.internal.utils.SingleMediaScanner;
+import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Main Activity to display albums and media content (images/videos) in each album
@@ -90,6 +96,7 @@ public class MatisseActivity extends AppCompatActivity implements
     public static final String EXTRA_RESULT_ORIGINAL_ENABLE = "extra_result_original_enable";
     private static final int REQUEST_CODE_PREVIEW = 23;
     private static final int REQUEST_CODE_CAPTURE = 24;
+    private static final int REQUEST_CODE_PERMISSION = 25;
     public static final String CHECK_STATE = "checkState";
     private final AlbumCollection mAlbumCollection = new AlbumCollection();
     private MediaStoreCompat mMediaStoreCompat;
@@ -106,6 +113,7 @@ public class MatisseActivity extends AppCompatActivity implements
     private LinearLayout mOriginalLayout;
     private CheckRadioView mOriginal;
     private boolean mOriginalEnable;
+    private Bundle mSavedInstanceState;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -118,6 +126,7 @@ public class MatisseActivity extends AppCompatActivity implements
             finish();
             return;
         }
+        mSavedInstanceState = savedInstanceState;
         setContentView(R.layout.activity_matisse);
 
         if (Build.VERSION.SDK_INT >= 35) {
@@ -169,8 +178,54 @@ public class MatisseActivity extends AppCompatActivity implements
         mAlbumsSpinner.setSelectedTextView((TextView) findViewById(R.id.selected_album));
         mAlbumsSpinner.setPopupAnchorView(findViewById(R.id.toolbar));
         mAlbumsSpinner.setAdapter(mAlbumsAdapter);
+
+        if (hasStoragePermission()) {
+            loadAlbums();
+        } else {
+            requestStoragePermission();
+        }
+    }
+
+    private boolean hasStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
+                    && checkSelfPermission(android.Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED;
+        } else {
+            return checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        }
+    }
+
+    private void requestStoragePermission() {
+        String[] permissions;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions = new String[]{
+                    android.Manifest.permission.READ_MEDIA_IMAGES,
+                    android.Manifest.permission.READ_MEDIA_VIDEO
+            };
+        } else {
+            permissions = new String[]{
+                    android.Manifest.permission.READ_EXTERNAL_STORAGE
+            };
+        }
+        requestPermissions(permissions, REQUEST_CODE_PERMISSION);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_CODE_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                loadAlbums();
+            } else {
+                Toast.makeText(this, R.string.permission_request_denied, Toast.LENGTH_LONG).show();
+                finish();
+            }
+        }
+    }
+
+    private void loadAlbums() {
         mAlbumCollection.onCreate(this, this);
-        mAlbumCollection.onRestoreInstanceState(savedInstanceState);
+        mAlbumCollection.onRestoreInstanceState(mSavedInstanceState);
         mAlbumCollection.loadAlbums();
     }
 
@@ -215,6 +270,13 @@ public class MatisseActivity extends AppCompatActivity implements
             Bundle resultBundle = data.getBundleExtra(BasePreviewActivity.EXTRA_RESULT_BUNDLE);
             ArrayList<Item> selected = resultBundle.getParcelableArrayList(SelectedItemCollection.STATE_SELECTION);
             mOriginalEnable = data.getBooleanExtra(BasePreviewActivity.EXTRA_RESULT_ORIGINAL_ENABLE, false);
+            long[] livePhotoIncludedArray = data.getLongArrayExtra(BasePreviewActivity.EXTRA_LIVE_PHOTO_INCLUDED);
+            Set<Long> livePhotoIncluded = new HashSet<>();
+            if (livePhotoIncludedArray != null) {
+                for (long id : livePhotoIncludedArray) {
+                    livePhotoIncluded.add(id);
+                }
+            }
             int collectionType = resultBundle.getInt(SelectedItemCollection.STATE_COLLECTION_TYPE,
                     SelectedItemCollection.COLLECTION_UNDEFINED);
             if (data.getBooleanExtra(BasePreviewActivity.EXTRA_RESULT_APPLY, false)) {
@@ -222,9 +284,26 @@ public class MatisseActivity extends AppCompatActivity implements
                 ArrayList<Uri> selectedUris = new ArrayList<>();
                 ArrayList<String> selectedPaths = new ArrayList<>();
                 if (selected != null) {
+                    File cacheDir = new File(getCacheDir(), "live_photo_cache");
+                    if (!cacheDir.exists()) cacheDir.mkdirs();
+
                     for (Item item : selected) {
-                        selectedUris.add(item.getContentUri());
-                        selectedPaths.add(PathUtils.getPath(this, item.getContentUri()));
+                        Uri uri = item.getContentUri();
+                        String path = PathUtils.getPath(this, uri);
+
+                        if (livePhotoIncluded.contains(item.id)) {
+                            File videoFile = LivePhotoVideoExtractor.extractVideo(
+                                    getContentResolver(), uri, cacheDir);
+                            if (videoFile != null && videoFile.exists()) {
+                                Uri videoUri = Uri.fromFile(videoFile);
+                                uri = Uri.parse(uri.toString() + "," + videoUri.toString());
+                                path = path + "," + videoFile.getAbsolutePath();
+                            }
+                        }
+
+                        android.util.Log.d("LivePhoto", "result uri=" + uri + " path=" + path);
+                        selectedUris.add(uri);
+                        selectedPaths.add(path);
                     }
                 }
                 result.putParcelableArrayListExtra(EXTRA_RESULT_SELECTION, selectedUris);

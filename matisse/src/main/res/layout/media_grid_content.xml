@@ -37,6 +37,18 @@
         android:src="@drawable/ic_gif"
         android:visibility="gone"/>
 
+    <ImageView
+        android:id="@+id/live_photo"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_gravity="left|bottom"
+        android:layout_marginBottom="6dp"
+        android:layout_marginLeft="6dp"
+        android:src="@drawable/ic_live_photo"
+        android:visibility="gone"
+        android:clickable="false"
+        android:focusable="false"/>
+
     <TextView
         android:id="@+id/video_duration"
         android:layout_width="wrap_content"

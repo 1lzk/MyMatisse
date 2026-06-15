@@ -8,4 +8,11 @@ public interface OnFragmentInteractionListener {
      *  ImageViewTouch 被点击了
      */
     void onClick();
+
+    /**
+     * 实况照片包含选项变化
+     * @param itemId item ID
+     * @param included 是否包含实况视频
+     */
+    default void onLivePhotoIncludedChanged(long itemId, boolean included) {}
 }

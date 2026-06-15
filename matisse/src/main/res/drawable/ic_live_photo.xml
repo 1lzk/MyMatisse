@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- 中间圆环 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M12,6.8A5.2,5.2 0,1 0,12 17.2A5.2,5.2 0,1 0,12 6.8z"/>
+
+    <!-- 基础圆点 -->
+    <group android:pivotX="12" android:pivotY="12">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="15">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="30">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="45">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="60">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="75">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="90">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="105">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="120">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="135">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="150">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="165">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="180">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="195">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="210">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="225">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="240">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="255">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="270">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="285">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="300">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="315">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="330">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+    <group android:pivotX="12" android:pivotY="12" android:rotation="345">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M11.58,3.78A0.42,0.42 0,1 0,12.42 3.78A0.42,0.42 0,1 0,11.58 3.78z"/>
+    </group>
+
+</vector>

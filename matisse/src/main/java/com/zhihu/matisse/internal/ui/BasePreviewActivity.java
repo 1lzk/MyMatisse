@@ -51,6 +51,9 @@ import com.zhihu.matisse.internal.ui.widget.IncapableDialog;
 import com.zhihu.matisse.internal.utils.PhotoMetadataUtils;
 import com.zhihu.matisse.listener.OnFragmentInteractionListener;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public abstract class BasePreviewActivity extends AppCompatActivity implements View.OnClickListener,
         ViewPager.OnPageChangeListener, OnFragmentInteractionListener {
 
@@ -58,6 +61,7 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
     public static final String EXTRA_RESULT_BUNDLE = "extra_result_bundle";
     public static final String EXTRA_RESULT_APPLY = "extra_result_apply";
     public static final String EXTRA_RESULT_ORIGINAL_ENABLE = "extra_result_original_enable";
+    public static final String EXTRA_LIVE_PHOTO_INCLUDED = "extra_live_photo_included";
     public static final String CHECK_STATE = "checkState";
 
     protected final SelectedItemCollection mSelectedCollection = new SelectedItemCollection(this);
@@ -80,6 +84,8 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
     private FrameLayout mBottomToolbar;
     private FrameLayout mTopToolbar;
     private boolean mIsToolbarHide = false;
+
+    private final Set<Long> mLivePhotoIncluded = new HashSet<>();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -238,6 +244,19 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
     }
 
     @Override
+    public void onLivePhotoIncludedChanged(long itemId, boolean included) {
+        if (included) {
+            mLivePhotoIncluded.add(itemId);
+        } else {
+            mLivePhotoIncluded.remove(itemId);
+        }
+    }
+
+    public boolean isLivePhotoIncluded(long itemId) {
+        return mLivePhotoIncluded.contains(itemId);
+    }
+
+    @Override
     public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
 
     }
@@ -247,27 +266,28 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
         PreviewPagerAdapter adapter = (PreviewPagerAdapter) mPager.getAdapter();
         if (mPreviousPos != -1 && mPreviousPos != position) {
             ((PreviewItemFragment) adapter.instantiateItem(mPager, mPreviousPos)).resetView();
-
-            Item item = adapter.getMediaItem(position);
-            if (mSpec.countable) {
-                int checkedNum = mSelectedCollection.checkedNumOf(item);
-                mCheckView.setCheckedNum(checkedNum);
-                if (checkedNum > 0) {
-                    mCheckView.setEnabled(true);
-                } else {
-                    mCheckView.setEnabled(!mSelectedCollection.maxSelectableReached());
-                }
-            } else {
-                boolean checked = mSelectedCollection.isSelected(item);
-                mCheckView.setChecked(checked);
-                if (checked) {
-                    mCheckView.setEnabled(true);
-                } else {
-                    mCheckView.setEnabled(!mSelectedCollection.maxSelectableReached());
-                }
-            }
-            updateSize(item);
         }
+
+        Item item = adapter.getMediaItem(position);
+        if (mSpec.countable) {
+            int checkedNum = mSelectedCollection.checkedNumOf(item);
+            mCheckView.setCheckedNum(checkedNum);
+            if (checkedNum > 0) {
+                mCheckView.setEnabled(true);
+            } else {
+                mCheckView.setEnabled(!mSelectedCollection.maxSelectableReached());
+            }
+        } else {
+            boolean checked = mSelectedCollection.isSelected(item);
+            mCheckView.setChecked(checked);
+            if (checked) {
+                mCheckView.setEnabled(true);
+            } else {
+                mCheckView.setEnabled(!mSelectedCollection.maxSelectableReached());
+            }
+        }
+        updateSize(item);
+        ((PreviewItemFragment) adapter.instantiateItem(mPager, position)).refreshLivePhotoSelect();
         mPreviousPos = position;
     }
 
@@ -355,6 +375,12 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
         intent.putExtra(EXTRA_RESULT_BUNDLE, mSelectedCollection.getDataWithBundle());
         intent.putExtra(EXTRA_RESULT_APPLY, apply);
         intent.putExtra(EXTRA_RESULT_ORIGINAL_ENABLE, mOriginalEnable);
+        long[] includedArray = new long[mLivePhotoIncluded.size()];
+        int i = 0;
+        for (Long id : mLivePhotoIncluded) {
+            includedArray[i++] = id;
+        }
+        intent.putExtra(EXTRA_LIVE_PHOTO_INCLUDED, includedArray);
         setResult(Activity.RESULT_OK, intent);
     }
 

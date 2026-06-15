@@ -16,6 +16,7 @@
  */
 package com.zhihu.matisse.internal.entity;
 
+import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.database.Cursor;
 import android.net.Uri;
@@ -25,6 +26,7 @@ import android.provider.MediaStore;
 import androidx.annotation.Nullable;
 
 import com.zhihu.matisse.MimeType;
+import com.zhihu.matisse.internal.utils.LivePhotoUtils;
 
 public class Item implements Parcelable {
     public static final Creator<Item> CREATOR = new Creator<Item>() {
@@ -111,6 +113,13 @@ public class Item implements Parcelable {
 
     public boolean isVideo() {
         return MimeType.isVideo(mimeType);
+    }
+
+    public boolean isLivePhoto(ContentResolver resolver) {
+        if (!isImage() || isGif()) {
+            return false;
+        }
+        return LivePhotoUtils.isLivePhoto(resolver, uri);
     }
 
     @Override

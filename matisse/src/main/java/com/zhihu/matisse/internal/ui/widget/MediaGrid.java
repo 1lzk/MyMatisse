@@ -34,6 +34,7 @@ public class MediaGrid extends SquareFrameLayout implements View.OnClickListener
     private ImageView mThumbnail;
     private CheckView mCheckView;
     private ImageView mGifTag;
+    private ImageView mLivePhotoTag;
     private TextView mVideoDuration;
 
     private Item mMedia;
@@ -56,6 +57,7 @@ public class MediaGrid extends SquareFrameLayout implements View.OnClickListener
         mThumbnail = (ImageView) findViewById(R.id.media_thumbnail);
         mCheckView = (CheckView) findViewById(R.id.check_view);
         mGifTag = (ImageView) findViewById(R.id.gif);
+        mLivePhotoTag = (ImageView) findViewById(R.id.live_photo);
         mVideoDuration = (TextView) findViewById(R.id.video_duration);
 
         mThumbnail.setOnClickListener(this);
@@ -80,6 +82,7 @@ public class MediaGrid extends SquareFrameLayout implements View.OnClickListener
     public void bindMedia(Item item) {
         mMedia = item;
         setGifTag();
+        setLivePhotoTag();
         initCheckView();
         setImage();
         setVideoDuration();
@@ -91,6 +94,24 @@ public class MediaGrid extends SquareFrameLayout implements View.OnClickListener
 
     private void setGifTag() {
         mGifTag.setVisibility(mMedia.isGif() ? View.VISIBLE : View.GONE);
+    }
+
+    private void setLivePhotoTag() {
+        if (mMedia.isGif() || mMedia.isVideo()) {
+            mLivePhotoTag.setVisibility(View.GONE);
+            return;
+        }
+        mLivePhotoTag.setVisibility(View.GONE);
+        final long itemId = mMedia.id;
+        LivePhotoDetector.detect(getContext().getContentResolver(), itemId, mMedia.getContentUri(),
+                new LivePhotoDetector.Callback() {
+                    @Override
+                    public void onResult(boolean isLivePhoto) {
+                        if (mMedia != null && mMedia.id == itemId) {
+                            mLivePhotoTag.setVisibility(isLivePhoto ? View.VISIBLE : View.GONE);
+                        }
+                    }
+                });
     }
 
     private void initCheckView() {
