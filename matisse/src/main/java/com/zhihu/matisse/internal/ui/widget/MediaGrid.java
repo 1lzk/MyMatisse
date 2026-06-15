@@ -29,7 +29,25 @@ import com.zhihu.matisse.R;
 import com.zhihu.matisse.internal.entity.Item;
 import com.zhihu.matisse.internal.entity.SelectionSpec;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class MediaGrid extends SquareFrameLayout implements View.OnClickListener {
+
+    private static final Set<Long> sClosedLivePhotoIds = new HashSet<>();
+
+    public static void setLivePhotoClosed(long itemId, boolean closed) {
+        if (closed) {
+            sClosedLivePhotoIds.add(itemId);
+        } else {
+            sClosedLivePhotoIds.remove(itemId);
+        }
+        android.util.Log.d("LivePhoto", "setLivePhotoClosed id=" + itemId + " closed=" + closed + " set=" + sClosedLivePhotoIds);
+    }
+
+    public static boolean isLivePhotoClosed(long itemId) {
+        return sClosedLivePhotoIds.contains(itemId);
+    }
 
     private ImageView mThumbnail;
     private CheckView mCheckView;
@@ -101,6 +119,10 @@ public class MediaGrid extends SquareFrameLayout implements View.OnClickListener
             mLivePhotoTag.setVisibility(View.GONE);
             return;
         }
+        if (!SelectionSpec.getInstance().livePhotoEnabled) {
+            mLivePhotoTag.setVisibility(View.GONE);
+            return;
+        }
         mLivePhotoTag.setVisibility(View.GONE);
         final long itemId = mMedia.id;
         LivePhotoDetector.detect(getContext().getContentResolver(), itemId, mMedia.getContentUri(),
@@ -108,7 +130,15 @@ public class MediaGrid extends SquareFrameLayout implements View.OnClickListener
                     @Override
                     public void onResult(boolean isLivePhoto) {
                         if (mMedia != null && mMedia.id == itemId) {
-                            mLivePhotoTag.setVisibility(isLivePhoto ? View.VISIBLE : View.GONE);
+                            if (isLivePhoto) {
+                                boolean closed = sClosedLivePhotoIds.contains(itemId);
+                                android.util.Log.d("LivePhoto", "setLivePhotoTag id=" + itemId + " closed=" + closed);
+                                mLivePhotoTag.setVisibility(View.VISIBLE);
+                                mLivePhotoTag.setImageResource(
+                                        closed ? R.drawable.motion_close : R.drawable.motion_open);
+                            } else {
+                                mLivePhotoTag.setVisibility(View.GONE);
+                            }
                         }
                     }
                 });

@@ -374,4 +374,10 @@ public final class SelectionCreator {
         mSelectionSpec.maxAutoFinish = maxAutoFinish;
         return this;
     }
+
+    ///是否开启实况识别
+    public SelectionCreator livePhotoEnabled(boolean enabled) {
+        mSelectionSpec.livePhotoEnabled = enabled;
+        return this;
+    }
 }

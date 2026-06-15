@@ -47,6 +47,5 @@
     <string name="button_sure">Sure(%1$d)</string>
     <string name="permission_request_denied">Permission request denied</string>
     <string name="live_photo_label">LIVE</string>
-    <string name="live_photo_hint">Long press to play Live Photo</string>
     <string name="live_photo_include">Include Live Photo</string>
 </resources>

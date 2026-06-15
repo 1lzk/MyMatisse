@@ -44,7 +44,7 @@
         android:layout_gravity="left|bottom"
         android:layout_marginBottom="6dp"
         android:layout_marginLeft="6dp"
-        android:src="@drawable/ic_live_photo"
+        android:src="@drawable/motion_open"
         android:visibility="gone"
         android:clickable="false"
         android:focusable="false"/>

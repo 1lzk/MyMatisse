@@ -68,6 +68,7 @@ import com.zhihu.matisse.internal.ui.SelectedPreviewActivity;
 import com.zhihu.matisse.internal.ui.adapter.AlbumMediaAdapter;
 import com.zhihu.matisse.internal.ui.adapter.AlbumsAdapter;
 import com.zhihu.matisse.internal.ui.widget.AlbumsSpinner;
+import com.zhihu.matisse.internal.ui.widget.MediaGrid;
 import com.zhihu.matisse.internal.ui.widget.CheckRadioView;
 import com.zhihu.matisse.internal.ui.widget.IncapableDialog;
 import com.zhihu.matisse.internal.utils.LivePhotoVideoExtractor;
@@ -277,6 +278,20 @@ public class MatisseActivity extends AppCompatActivity implements
                     livePhotoIncluded.add(id);
                 }
             }
+
+            if (selected != null) {
+                android.util.Log.d("LivePhoto", "onActivityResult selected=" + selected.size() + " livePhotoIncluded=" + livePhotoIncluded);
+                for (Item item : selected) {
+                    if (item.isImage() && !item.isGif()) {
+                        boolean closed = !livePhotoIncluded.contains(item.id);
+                        android.util.Log.d("LivePhoto", "checking item id=" + item.id + " mime=" + item.mimeType + " closed=" + closed);
+                        MediaGrid.setLivePhotoClosed(item.id, closed);
+                    }
+                }
+            } else {
+                android.util.Log.d("LivePhoto", "onActivityResult selected is null");
+            }
+
             int collectionType = resultBundle.getInt(SelectedItemCollection.STATE_COLLECTION_TYPE,
                     SelectedItemCollection.COLLECTION_UNDEFINED);
             if (data.getBooleanExtra(BasePreviewActivity.EXTRA_RESULT_APPLY, false)) {
@@ -415,13 +430,7 @@ public class MatisseActivity extends AppCompatActivity implements
             intent.putExtra(BasePreviewActivity.EXTRA_RESULT_ORIGINAL_ENABLE, mOriginalEnable);
             startActivityForResult(intent, REQUEST_CODE_PREVIEW);
         } else if (v.getId() == R.id.button_apply) {
-            Intent result = new Intent();
-            ArrayList<Uri> selectedUris = (ArrayList<Uri>) mSelectedCollection.asListOfUri();
-            result.putParcelableArrayListExtra(EXTRA_RESULT_SELECTION, selectedUris);
-            ArrayList<String> selectedPaths = (ArrayList<String>) mSelectedCollection.asListOfString();
-            result.putStringArrayListExtra(EXTRA_RESULT_SELECTION_PATH, selectedPaths);
-            result.putExtra(EXTRA_RESULT_ORIGINAL_ENABLE, mOriginalEnable);
-            setResult(RESULT_OK, result);
+            setResult(RESULT_OK, buildResultWithLivePhoto());
             finish();
         } else if (v.getId() == R.id.originalLayout) {
             int count = countOverMaxSize();
@@ -548,14 +557,39 @@ public class MatisseActivity extends AppCompatActivity implements
     }
 
     void finishActivityForResult(){
+        setResult(RESULT_OK, buildResultWithLivePhoto());
+        finish();
+    }
+
+    private Intent buildResultWithLivePhoto() {
         Intent result = new Intent();
-        ArrayList<Uri> selectedUris = (ArrayList<Uri>) mSelectedCollection.asListOfUri();
+        ArrayList<Uri> selectedUris = new ArrayList<>();
+        ArrayList<String> selectedPaths = new ArrayList<>();
+        File cacheDir = new File(getCacheDir(), "live_photo_cache");
+        if (!cacheDir.exists()) cacheDir.mkdirs();
+
+        for (Item item : mSelectedCollection.asList()) {
+            Uri uri = item.getContentUri();
+            String path = PathUtils.getPath(this, uri);
+
+            if (item.isImage() && !item.isGif() && SelectionSpec.getInstance().livePhotoEnabled && !MediaGrid.isLivePhotoClosed(item.id)) {
+                File videoFile = LivePhotoVideoExtractor.extractVideo(
+                        getContentResolver(), uri, cacheDir);
+                if (videoFile != null && videoFile.exists()) {
+                    Uri videoUri = Uri.fromFile(videoFile);
+                    uri = Uri.parse(uri.toString() + "," + videoUri.toString());
+                    path = path + "," + videoFile.getAbsolutePath();
+                }
+            }
+
+            selectedUris.add(uri);
+            selectedPaths.add(path);
+        }
+
         result.putParcelableArrayListExtra(EXTRA_RESULT_SELECTION, selectedUris);
-        ArrayList<String> selectedPaths = (ArrayList<String>) mSelectedCollection.asListOfString();
         result.putStringArrayListExtra(EXTRA_RESULT_SELECTION_PATH, selectedPaths);
         result.putExtra(EXTRA_RESULT_ORIGINAL_ENABLE, mOriginalEnable);
-        setResult(RESULT_OK, result);
-        finish();
+        return result;
     }
     private void setEdgeToEdge(){
         // 1. 开启 Edge-to-Edge

@@ -48,6 +48,7 @@ import com.zhihu.matisse.internal.ui.adapter.PreviewPagerAdapter;
 import com.zhihu.matisse.internal.ui.widget.CheckRadioView;
 import com.zhihu.matisse.internal.ui.widget.CheckView;
 import com.zhihu.matisse.internal.ui.widget.IncapableDialog;
+import com.zhihu.matisse.internal.ui.widget.MediaGrid;
 import com.zhihu.matisse.internal.utils.PhotoMetadataUtils;
 import com.zhihu.matisse.listener.OnFragmentInteractionListener;
 
@@ -250,6 +251,7 @@ public abstract class BasePreviewActivity extends AppCompatActivity implements V
         } else {
             mLivePhotoIncluded.remove(itemId);
         }
+        MediaGrid.setLivePhotoClosed(itemId, !included);
     }
 
     public boolean isLivePhotoIncluded(long itemId) {

@@ -39,6 +39,5 @@
     <string name="button_sure">确定(%1$d)</string>
     <string name="permission_request_denied">权限请求被拒绝</string>
     <string name="live_photo_label">实况</string>
-    <string name="live_photo_hint">长按播放实况照片</string>
     <string name="live_photo_include">包含实况</string>
 </resources>

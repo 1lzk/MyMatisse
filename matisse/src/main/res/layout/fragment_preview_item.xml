@@ -37,17 +37,6 @@
         android:layout_gravity="center"
         android:src="@drawable/ic_play_circle_outline_white_48dp"/>
 
-    <TextView
-        android:id="@+id/live_photo_hint"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="80dp"
-        android:text="@string/live_photo_hint"
-        android:textColor="#AAFFFFFF"
-        android:textSize="12sp"
-        android:visibility="gone"/>
-
     <LinearLayout
         android:id="@+id/live_photo_select"
         android:layout_width="wrap_content"

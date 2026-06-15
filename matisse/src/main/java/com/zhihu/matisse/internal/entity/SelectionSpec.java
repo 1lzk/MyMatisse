@@ -61,6 +61,9 @@ public final class SelectionSpec {
     //自定义：最大额度时自动退出
     public boolean maxAutoFinish;
 
+    //自定义：是否开启实况识别
+    public boolean livePhotoEnabled;
+
     private SelectionSpec() {
     }
 
@@ -96,6 +99,8 @@ public final class SelectionSpec {
         autoHideToobar = false;
         originalMaxSize = Integer.MAX_VALUE;
         showPreview = true;
+        maxAutoFinish = false;
+        livePhotoEnabled = false;
     }
 
     public boolean singleSelectionModeEnabled() {
